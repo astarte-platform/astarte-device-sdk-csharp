@@ -24,7 +24,7 @@ flag is enabled
 - `Disconnect` change to `async Disconnect` (BREAKING CHANGE!).
 - Add timeout to the `AstartePairingService` constructor.
 - Add device connection timeout to the `ÀstarteDevice` constructor.
-- Update version of MQTTNet libary from 3.1.2 to 4.1.4.563.
+- Update version of MQTTNet library from 3.1.2 to 4.1.4.563.
 - Add a fallout strategy for individual failed messages.
 - Resend failed messages stored in the cache memory.
 
