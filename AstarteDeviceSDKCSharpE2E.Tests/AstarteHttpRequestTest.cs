@@ -103,7 +103,7 @@ namespace AstarteDeviceSDKCSharpE2E.Tests
 
             if (!response.IsSuccessStatusCode)
             {
-                throw new HttpRequestException("Erorr sending request to Astrate."
+                throw new HttpRequestException("Error sending request to Astarte."
                 + response.StatusCode.ToString());
             }
 

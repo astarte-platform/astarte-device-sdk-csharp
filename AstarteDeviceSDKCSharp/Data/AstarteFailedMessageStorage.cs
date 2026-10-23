@@ -20,10 +20,10 @@
 
 using System.Data;
 using System.Diagnostics;
+using AstarteDeviceSDKCSharp.Protocol;
 using Microsoft.Data.Sqlite;
 using MQTTnet;
 using MQTTnet.Extensions.ManagedClient;
-using MQTTnet.Packets;
 
 namespace AstarteDeviceSDKCSharp.Data
 {
@@ -191,26 +191,19 @@ namespace AstarteDeviceSDKCSharp.Data
             return expire != 0 ? (DateTimeOffset.UtcNow.ToUnixTimeSeconds() > expire) : false;
         }
 
-        public async Task SaveQueuedMessageAsync(ManagedMqttApplicationMessage message)
+        public async Task SaveQueuedMessageAsync(
+            ManagedMqttApplicationMessage message,
+            AstarteInterfaceDatastreamMapping.MappingRetention retention,
+            int expiry = 0)
         {
-
-            MqttUserProperty? retention = null;
-
-            if (message.ApplicationMessage.UserProperties is null)
+            if (retention == AstarteInterfaceDatastreamMapping.MappingRetention.DISCARD)
             {
                 return;
             }
 
-            retention = message.ApplicationMessage.UserProperties.Where(x => x.Name == "Retention").FirstOrDefault();
-
-            if (retention == null || retention.Value == "DISCARD")
+            if (retention == AstarteInterfaceDatastreamMapping.MappingRetention.STORED)
             {
-                return;
-            }
-
-            if (retention.Value == "STORED")
-            {
-                if (message.ApplicationMessage.MessageExpiryInterval > 0)
+                if (expiry > 0)
                 {
                     await InsertStored
                         (
@@ -218,7 +211,7 @@ namespace AstarteDeviceSDKCSharp.Data
                             message.ApplicationMessage.PayloadSegment.ToArray(),
                             (int)message.ApplicationMessage.QualityOfServiceLevel,
                             message.Id,
-                            (int)message.ApplicationMessage.MessageExpiryInterval
+                            expiry
                         );
                 }
                 else
@@ -232,10 +225,10 @@ namespace AstarteDeviceSDKCSharp.Data
                         );
                 }
             }
-            else if (retention.Value == "VOLATILE")
+            else if (retention == AstarteInterfaceDatastreamMapping.MappingRetention.VOLATILE)
             {
 
-                if (message.ApplicationMessage.MessageExpiryInterval > 0)
+                if (expiry > 0)
                 {
                     InsertVolatile
                     (
@@ -243,7 +236,7 @@ namespace AstarteDeviceSDKCSharp.Data
                         message.ApplicationMessage.PayloadSegment.ToArray(),
                         (int)message.ApplicationMessage.QualityOfServiceLevel,
                         message.Id,
-                        (int)message.ApplicationMessage.MessageExpiryInterval
+                        expiry
                     );
                 }
                 else

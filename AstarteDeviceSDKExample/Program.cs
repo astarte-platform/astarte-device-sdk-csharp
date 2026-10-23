@@ -69,8 +69,8 @@ namespace AstarteDeviceSDKExample
             if (String.IsNullOrEmpty(deviceId))
             {
                 Guid nameSpace = Guid.NewGuid();
-                string macAdress = "0099112233";
-                deviceId = AstarteDeviceIdUtils.GenerateId(nameSpace, macAdress);
+                string macAddress = "0099112233";
+                deviceId = AstarteDeviceIdUtils.GenerateId(nameSpace, macAddress);
                 credentialsSecret = await new AstartePairingService(
                     pairingUrl,
                     realm,
@@ -116,7 +116,7 @@ namespace AstarteDeviceSDKExample
 
             /// <summary>
             /// Publish on a properties interface
-            /// Retrieve the interface from the device and call SetProperty and UnsetPropery on it.
+            /// Retrieve the interface from the device and call SetProperty and UnsetProperty on it.
             /// </summary>
             AstarteDevicePropertyInterface availableSensorsInterface =
                 (AstarteDevicePropertyInterface)myDevice

@@ -256,7 +256,7 @@ namespace AstarteDeviceSDKCSharp.Device
         public async Task Disconnect()
         {
 
-            if (!IsConnected() || _astarteTransport is null)
+            if (_astarteTransport is null)
             {
                 return;
             }
