@@ -18,6 +18,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+using AstarteDeviceSDKCSharp.Protocol;
 using MQTTnet.Extensions.ManagedClient;
 
 namespace AstarteDeviceSDKCSharp.Data
@@ -43,7 +44,10 @@ namespace AstarteDeviceSDKCSharp.Data
         Task DeleteProcessed();
 
         Task<IList<ManagedMqttApplicationMessage>> LoadQueuedMessagesAsync();
-        Task SaveQueuedMessageAsync(ManagedMqttApplicationMessage message);
+        Task SaveQueuedMessageAsync(
+            ManagedMqttApplicationMessage message,
+            AstarteInterfaceDatastreamMapping.MappingRetention retention,
+            int expiry = 0);
 
     }
 }

@@ -30,7 +30,7 @@ namespace AstarteDeviceSDKCSharp.Transport
         private readonly AstarteProtocolType astarteProtocolType;
         protected IAstarteTransportEventListener? _astarteTransportEventListener;
         public AstarteDevice? Device { get; set; }
-        protected bool _introspectionSent = false;
+        protected volatile bool _introspectionSent = false;
         protected IAstarteMessageListener? _messageListener;
         protected IAstartePropertyStorage? _astartePropertyStorage;
         protected IAstarteFailedMessageStorage? _failedMessageStorage;

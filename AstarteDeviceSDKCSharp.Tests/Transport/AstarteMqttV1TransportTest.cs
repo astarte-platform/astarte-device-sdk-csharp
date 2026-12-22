@@ -18,10 +18,22 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+using AstarteDeviceSDKCSharp.Data;
+using AstarteDeviceSDKCSharp.Protocol;
+using AstarteDeviceSDKCSharp.Transport.MQTT;
 using AstarteDeviceSDKCSharp.Utilities;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using MQTTnet;
+using MQTTnet.Client;
+using MQTTnet.Extensions.ManagedClient;
+using MQTTnet.Formatter;
+using MQTTnet.Protocol;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace AstarteDeviceSDKCSharp.Tests
@@ -157,6 +169,97 @@ namespace AstarteDeviceSDKCSharp.Tests
             double[] payloadArray = objects.Select(x => Convert.ToDouble(x)).ToArray();
             Assert.True(payloadArray.GetType() == typeof(double[]));
             Assert.Equal(i, (double[])payloadArray);
+        }
+
+        [Fact]
+        public void MutualSslConnectionUsesMqttV311Test()
+        {
+            var tlsOptions = new MqttClientTlsOptionsBuilder().UseTls(false).Build();
+            var connectionInfo = new MutualSSLAuthenticationMqttConnectionInfo(
+                new Uri("mqtts://broker.astarte.localhost:8883"),
+                "test",
+                "device123",
+                tlsOptions,
+                TimeSpan.FromSeconds(5));
+
+            var options = connectionInfo.GetMqttConnectOptions();
+
+            Assert.Equal(MqttProtocolVersion.V311, options.ProtocolVersion);
+            Assert.Equal((uint)0, options.SessionExpiryInterval);
+        }
+
+        [Fact]
+        public async Task SaveQueuedMessageSupportsMqttV311RetentionModesTest()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), $"astarte-test-{Guid.NewGuid():N}");
+            Directory.CreateDirectory(tempDir);
+
+            try
+            {
+                using (var dbContext = new AstarteDbContext(tempDir))
+                {
+                    dbContext.Database.Migrate();
+                }
+
+                var storage = new AstarteFailedMessageStorage(tempDir);
+
+                ManagedMqttApplicationMessage BuildMqttV311Message(string topic, out Guid id)
+                {
+                    id = Guid.NewGuid();
+                    var appMsg = new MqttApplicationMessageBuilder()
+                        .WithTopic(topic)
+                        .WithPayload(new byte[] { 1, 2, 3 })
+                        .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+                        .WithRetainFlag(false)
+                        .Build();
+
+                    MqttApplicationMessageValidator.ThrowIfNotSupported(appMsg, MqttProtocolVersion.V311);
+
+                    return new ManagedMqttApplicationMessage
+                    {
+                        ApplicationMessage = appMsg,
+                        Id = id
+                    };
+                }
+
+                var discardMsg = BuildMqttV311Message("test/device/discard", out _);
+                var volatileMsg = BuildMqttV311Message("test/device/volatile", out Guid volatileId);
+                var volatileExpiryMsg = BuildMqttV311Message("test/device/volatile-expiry", out Guid volatileExpiryId);
+                var storedMsg = BuildMqttV311Message("test/device/stored", out Guid storedId);
+                var storedExpiryMsg = BuildMqttV311Message("test/device/stored-expiry", out Guid storedExpiryId);
+
+                await storage.SaveQueuedMessageAsync(discardMsg, AstarteInterfaceDatastreamMapping.MappingRetention.DISCARD);
+                await storage.SaveQueuedMessageAsync(volatileMsg, AstarteInterfaceDatastreamMapping.MappingRetention.VOLATILE);
+                await storage.SaveQueuedMessageAsync(volatileExpiryMsg, AstarteInterfaceDatastreamMapping.MappingRetention.VOLATILE, 60);
+                await storage.SaveQueuedMessageAsync(storedMsg, AstarteInterfaceDatastreamMapping.MappingRetention.STORED);
+                await storage.SaveQueuedMessageAsync(storedExpiryMsg, AstarteInterfaceDatastreamMapping.MappingRetention.STORED, 120);
+
+                var queued = await storage.LoadQueuedMessagesAsync();
+
+                Assert.DoesNotContain(queued, m => m.Id == discardMsg.Id);
+                Assert.Contains(queued, m => m.Id == volatileId);
+                Assert.Contains(queued, m => m.Id == volatileExpiryId);
+                Assert.Contains(queued, m => m.Id == storedId);
+                Assert.Contains(queued, m => m.Id == storedExpiryId);
+
+                foreach (var item in queued)
+                {
+                    MqttApplicationMessageValidator.ThrowIfNotSupported(item.ApplicationMessage, MqttProtocolVersion.V311);
+                }
+
+                await storage.DeleteByGuidAsync(volatileId);
+                await storage.DeleteByGuidAsync(volatileExpiryId);
+                await storage.DeleteByGuidAsync(storedId);
+                await storage.DeleteByGuidAsync(storedExpiryId);
+            }
+            finally
+            {
+                SqliteConnection.ClearAllPools();
+                if (Directory.Exists(tempDir))
+                {
+                    Directory.Delete(tempDir, true);
+                }
+            }
         }
     }
 }

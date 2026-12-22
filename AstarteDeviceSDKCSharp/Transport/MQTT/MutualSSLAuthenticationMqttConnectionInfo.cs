@@ -19,6 +19,7 @@
  */
 
 using MQTTnet.Client;
+using MQTTnet.Formatter;
 
 namespace AstarteDeviceSDKCSharp.Transport.MQTT
 {
@@ -38,9 +39,9 @@ namespace AstarteDeviceSDKCSharp.Transport.MQTT
             .WithClientId(Guid.NewGuid().ToString())
             .WithTcpServer(_brokerUrl.Host, _brokerUrl.Port)
             .WithTlsOptions(tlsOptions)
+            .WithProtocolVersion(MqttProtocolVersion.V311)
             .WithCleanSession(false)
             .WithKeepAlivePeriod(TimeSpan.FromSeconds(60))
-            .WithSessionExpiryInterval(0)
             .WithTimeout(timeOut)
             .Build();
 

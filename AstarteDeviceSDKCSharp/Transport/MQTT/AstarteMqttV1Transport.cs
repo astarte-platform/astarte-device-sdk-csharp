@@ -44,7 +44,7 @@ namespace AstarteDeviceSDKCSharp.Transport.MQTT
         public override async Task SendIndividualValue(AstarteInterface astarteInterface,
         string path, object? value, DateTime? timestamp)
         {
-            AstarteInterfaceDatastreamMapping mapping = new();
+            AstarteInterfaceDatastreamMapping? mapping = null;
             int qos = 2;
 
             if (astarteInterface.GetType() == (typeof(AstarteDeviceDatastreamInterface)))
@@ -78,13 +78,6 @@ namespace AstarteDeviceSDKCSharp.Transport.MQTT
                                 .WithQualityOfServiceLevel(qos)
                                 .WithRetainFlag(false);
 
-            if (mapping is not null)
-            {
-                applicationMessage
-                .WithMessageExpiryInterval((uint)mapping.GetExpiry())
-                .WithUserProperty("Retention", mapping.GetRetention().ToString());
-            }
-
             var managedApplicationMessage = new ManagedMqttApplicationMessage
             {
                 ApplicationMessage = applicationMessage.Build(),
@@ -93,9 +86,12 @@ namespace AstarteDeviceSDKCSharp.Transport.MQTT
 
             if (_client is not null)
             {
-                if (_failedMessageStorage is not null)
+                if (_failedMessageStorage is not null && mapping is not null)
                 {
-                    await _failedMessageStorage.SaveQueuedMessageAsync(managedApplicationMessage);
+                    await _failedMessageStorage.SaveQueuedMessageAsync(
+                        managedApplicationMessage,
+                        mapping.GetRetention(),
+                        mapping.GetExpiry());
                 }
 
                 if (!_resendingInProgress ||

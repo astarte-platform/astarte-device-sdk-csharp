@@ -1,0 +1,33 @@
+version = 1
+SPDX-PackageName = "Astarte Device SDK CSharp"
+SPDX-PackageDownloadLocation = "https://github.com/secomind/astarte-device-sdk-csharp"
+
+[[annotations]]
+path = "AstarteDeviceSDKExample/Resources/standard-interfaces/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SECO Mind Srl"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "CHANGELOG.md"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2023 SECO Mind Srl"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "AstarteDeviceSDKCSharpE2E.Tests/Resources/standard-interfaces/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SECO Mind Srl"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "AstarteDeviceSDKCSharpE2E.Tests/xunit.runner.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SECO Mind Srl"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "Images/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "SECO Mind Srl"
+SPDX-License-Identifier = "CC0-1.0"

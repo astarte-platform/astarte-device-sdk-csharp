@@ -44,13 +44,14 @@ namespace AstarteDeviceSDKCSharp.Crypto
 
             if (File.Exists(Path.Combine(_cryptoStoreDir, "device.crt")))
             {
-                ECDsa ecdsa;
-                ecdsa = GenerateKey();
+                using ECDsa ecdsa = GenerateKey();
 
                 //Set certificate
-                X509Certificate2 caCert = new(File.ReadAllBytes(Path.Combine(_cryptoStoreDir, "device.crt")));
-                X509Certificate2 caCertWithKey = caCert.CopyWithPrivateKey(ecdsa);
-                _certificate = new(caCertWithKey.Export(X509ContentType.Pfx));
+                using X509Certificate2 caCert = X509CertificateLoader.LoadCertificate(File.ReadAllBytes(Path.Combine(_cryptoStoreDir, "device.crt")));
+                using X509Certificate2 caCertWithKey = caCert.CopyWithPrivateKey(ecdsa);
+                X509Certificate2 newCertificate = X509CertificateLoader.LoadPkcs12(caCertWithKey.Export(X509ContentType.Pfx), null);
+                _certificate?.Dispose();
+                _certificate = newCertificate;
             }
 
         }

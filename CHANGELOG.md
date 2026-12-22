@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Changed
+- Upgrade target framework from .NET 6 to .NET 10.
+
 ## [0.8.1] - 2026-10-28
 ### Changed
 - Bump some dependencies and pin outdated transitive ones
@@ -27,8 +31,8 @@ flag is enabled
 - `StreamData` change to `async StreamData` (BREAKING CHANGE!).
 - `Disconnect` change to `async Disconnect` (BREAKING CHANGE!).
 - Add timeout to the `AstartePairingService` constructor.
-- Add device connection timeout to the `ÀstarteDevice` constructor.
-- Update version of MQTTNet libary from 3.1.2 to 4.1.4.563.
+- Add device connection timeout to the `AstarteDevice` constructor.
+- Update version of MQTTNet library from 3.1.2 to 4.1.4.563.
 - Add a fallout strategy for individual failed messages.
 - Resend failed messages stored in the cache memory.
 

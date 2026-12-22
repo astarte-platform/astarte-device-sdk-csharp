@@ -83,7 +83,7 @@ namespace AstarteDeviceSDKCSharp.Tests
         }
 
         [Fact]
-        public async Task TestSuccessfullRegisterDeviceWithJwtTokenAsync()
+        public async Task TestSuccessfulRegisterDeviceWithJwtTokenAsync()
         {
             string expectedCredentialSecret = "TTkd5OgB13X/3qU0LXU7OCxyTXz5QHM2NY1IgidtPOs=";
             string expectedRegisterPath = "/v1/test/agent/devices";
@@ -159,7 +159,7 @@ namespace AstarteDeviceSDKCSharp.Tests
         }
 
         [Fact]
-        public async Task TestSuccessfullRegisterDeviceWithPrivateKeyAsync()
+        public async Task TestSuccessfulRegisterDeviceWithPrivateKeyAsync()
         {
             string expectedCredentialSecret = "TTkd5OgB13X/3qU0LXU7OCxyTXz5QHM2NY1IgidtPOs=";
             string expectedRegisterPath = "/v1/test/agent/devices";
